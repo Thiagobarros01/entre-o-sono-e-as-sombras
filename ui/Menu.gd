@@ -70,6 +70,12 @@ func home():
 	if pause_menu:button("Menu principal",main)
 	else:button("Créditos",credits)
 	button("Sair",get_tree().quit)
+func chapters():
+	clear("chapters")
+	title("Capítulos")
+	for row in [["I - A casa",7],["II - A Vigília",9],["III - O quarto impossível",13]]:
+		button(row[0],start.bind(row[1]))
+	button("Voltar",settings)
 func main():
 	pause_menu=false
 	game.restart(0)
@@ -116,6 +122,7 @@ func settings():
 	button("Vídeo   ·   "+("Econômico" if game.lights.lite else "Cinematográfico"),toggle_video)
 	button("Alternar tela cheia",fullscreen)
 	button("Controles",keys)
+	button("Capítulos",chapters)
 	button("Voltar",home)
 func keys():
 	clear("keys")

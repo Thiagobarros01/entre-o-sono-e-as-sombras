@@ -68,5 +68,6 @@ func tick(dt):
 	if age>8.62 and not complete:
 		complete=true
 		if not game.testing:
-			game.save.write("finished",true)
-			game.menu.main()
+			game.save.write("chapter_one_finished",true)
+			game.restart(9)
+			game.mark(9)

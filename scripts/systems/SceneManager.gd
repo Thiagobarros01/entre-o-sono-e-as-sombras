@@ -26,8 +26,10 @@ var lights
 var fx
 var gate
 var fill
-const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.]
+const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.,605.,630.5,650.5,671.,755.,833.]
 var lower=preload("res://scripts/systems/LowerFloor.gd").new()
+var dream=preload("res://scripts/systems/DreamChapter.gd").new()
+var nightmare=preload("res://scripts/systems/NightmareThree.gd").new()
 var acting=preload("res://scripts/systems/BlenderActing.gd").new()
 var atrium=preload("res://scripts/systems/Atrium.gd").new()
 var checkpoint=0
@@ -79,6 +81,10 @@ func _ready():
 	add_child(audio)
 	add_child(lower)
 	lower.setup(self)
+	add_child(dream)
+	dream.setup(self)
+	add_child(nightmare)
+	nightmare.setup(self)
 	add_child(acting)
 	acting.register('Child',player.model)
 	acting.register('Mother',room.mother)
@@ -128,6 +134,8 @@ func restart(cp):
 	fill.position=player.position+Vector3(.64,1.42,1.16)
 	room.dressing.seconds=0.0 if cp==0 else 9.0
 	room.memory.reset(cp)
+	dream.reset(cp)
+	nightmare.reset(cp)
 	lights.reveal=0
 	room._process(0)
 	lights._process(0)
@@ -174,6 +182,15 @@ func _physics_process(dt):
 		atrium.tick(dt)
 		return
 	if checkpoint>=3:
+		if checkpoint==7 and not lower.ending.complete:
+			lower.tick(dt)
+			return
+		if checkpoint>=13:
+			nightmare.tick(dt)
+			return
+		if checkpoint>=9:
+			dream.tick(dt)
+			return
 		lower.tick(dt)
 		return
 	if player.waking<=0 and player.climb<=0:interact.tick(self,dt)

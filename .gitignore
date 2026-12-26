@@ -4,3 +4,7 @@ docs/capturas/*.png
 *.log
 
 __pycache__/
+
+# Exporta??es locais do jogo
+/Entre o Sono e as Sombras.exe
+/Entre o Sono e as Sombras.pck

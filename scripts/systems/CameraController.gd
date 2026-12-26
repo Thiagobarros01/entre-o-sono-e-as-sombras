@@ -31,6 +31,7 @@ func _process(dt):
 		lead=actor.velocity.x*.29
 		for center in [279.,337.,419.,501.]:
 			if absf(x-center)<6:lead=clampf(center-x,-1.98,1.98)
+	if x>750 and x<845:giant=.82
 	if x>128 and x<139:lead=clampf(134.-x,-1.36,1.36)
 	var target=Vector3(maxf(-1.75,x+lead),3.02+giant*1.32,7.45+giant*3.17)
 	if x>126 and x<141:target+=Vector3(0,.35,1.7)*smoothstep(126,131,x)*(1-smoothstep(137,141,x))
