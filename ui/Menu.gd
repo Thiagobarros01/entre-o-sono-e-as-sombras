@@ -73,7 +73,7 @@ func home():
 func chapters():
 	clear("chapters")
 	title("Capítulos")
-	for row in [["I - A casa",7],["II - A Vigília",9],["III - O quarto impossível",13],["IV - O reservatório dos que dormem",15],["V - O berçário vazio",17]]:
+	for row in [["I - A casa",7],["II - A Vigília",9],["III - O quarto impossível",13],["IV - O reservatório dos que dormem",15],["V - O berçário vazio",17],["VI - Antes do amanhecer",19],["VII - O quarto que ficou",21]]:
 		button(row[0],start.bind(row[1]))
 	button("Voltar",settings)
 func main():
@@ -81,6 +81,7 @@ func main():
 	game.restart(0)
 	home()
 func start(cp):
+	if cp==21 and page=="chapters":game.final_room.new_puzzle_seed()
 	if cp==0:game.save.write('finished',false)
 	game.restart(cp)
 	game.mark(cp)

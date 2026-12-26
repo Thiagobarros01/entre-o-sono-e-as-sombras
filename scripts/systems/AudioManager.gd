@@ -7,7 +7,7 @@ var next_drag=0.0
 var next_breath=0.0
 var thunder=5.18
 var heart=0.
-var levels={"pulse":-14,"knock":-9,"tick":-6,"chime0":-8,"chime1":-8,"chime2":-8,"heavy":-3,"step":-10,"creak":-9,"voice":-7,"metal":-13,"breath":-16,"drag":-13,"thunder":-7}
+var levels={"pulse":-14,"knock":-9,"tick":-6,"chime0":-8,"chime1":-8,"chime2":-8,"heavy":-3,"step":-10,"creak":-9,"voice":-7,"metal":-13,"breath":-16,"drag":-13,"thunder":-7,"vault_breath":-7,"vault_scrape":-8,"vault_dawn":-9,"finale_collapse":-8,"finale_roar":-4}
 func _ready():
 	for key in levels:clips[key]=load("res://assets/audio/"+key+".wav")
 	for i in 14:

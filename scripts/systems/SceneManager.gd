@@ -26,10 +26,12 @@ var lights
 var fx
 var gate
 var fill
-const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.,605.,630.5,650.5,671.,755.,833.,871.,949.,962.,986.]
+const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.,605.,630.5,650.5,671.,755.,833.,871.,949.,962.,986.,1030.,1063.,1094.,1128.,1197.8]
 var lower=preload("res://scripts/systems/LowerFloor.gd").new()
 var dream=preload("res://scripts/systems/DreamChapter.gd").new()
 var nightmare=preload("res://scripts/systems/NightmareThree.gd").new()
+var final_room=preload("res://scripts/systems/SleepFinale.gd").new()
+var dawn=preload("res://scripts/systems/BeforeDawn.gd").new()
 var nursery=preload("res://scripts/systems/EmptyNursery.gd").new()
 var underhouse=preload("res://scripts/systems/Underhouse.gd").new()
 var acting=preload("res://scripts/systems/BlenderActing.gd").new()
@@ -93,6 +95,12 @@ func _ready():
 	add_child(nursery)
 	nursery.game=self
 	nursery.build()
+	add_child(dawn)
+	dawn.game=self
+	dawn.build()
+	add_child(final_room)
+	final_room.game=self
+	final_room.build()
 	add_child(acting)
 	acting.register('Child',player.model)
 	acting.register('Mother',room.mother)
@@ -129,7 +137,7 @@ func restart(cp):
 	player.waking=1.22 if cp==0 else 0
 	player.model.visible=true
 	player.model.position=Vector3.ZERO
-	player.model.rotation.y=0
+	player.model.rotation=Vector3.ZERO
 	player.pose(0.0,0.0)
 	if cp==0:player.position=Vector3(-2,.65,-.63)
 	delay=0
@@ -146,6 +154,8 @@ func restart(cp):
 	nightmare.reset(cp)
 	underhouse.reset(cp)
 	nursery.reset(cp)
+	dawn.reset(cp)
+	final_room.reset(cp)
 	lights.reveal=0
 	room._process(0)
 	lights._process(0)
@@ -196,6 +206,12 @@ func _physics_process(dt):
 			lower.tick(dt)
 			return
 		if checkpoint>=13:
+			if checkpoint>=21:
+				final_room.tick(dt)
+				return
+			if checkpoint>=19:
+				dawn.tick(dt)
+				return
 			if checkpoint>=17:
 				nursery.tick(dt)
 				return

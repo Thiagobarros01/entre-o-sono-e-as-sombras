@@ -23,6 +23,8 @@ var alert := 0.0
 var finished := false
 var warned := false
 var ending := 0.0
+var crossing_from := Vector3.ZERO
+var bedroom_door: StaticBody3D
 
 func box(parent: Node3D, position_at: Vector3, dimensions: Vector3, material: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -62,7 +64,8 @@ func build() -> void:
 	var amber := ink("eeb374")
 	var rose := ink("da9aad")
 	game.solid(Vector3(995,-.24,0),Vector3(72,.48,5.3))
-	game.solid(Vector3(1029,2.5,0),Vector3(.4,5.0,5.0))
+	bedroom_door=game.solid(Vector3(1028.8,1.72,0),Vector3(.25,3.44,4.0))
+	box(bedroom_door,Vector3.ZERO,Vector3(.25,3.44,2.1),wood)
 	box(self,Vector3(995,-.18,0),Vector3(71,.32,4.9),wood)
 	for x in range(961,1029,2):
 		for z in [-1.6,-.53,.53,1.6]:
@@ -106,7 +109,7 @@ func build() -> void:
 		box(self,Vector3(x,5.24,1.25),Vector3(.38,.65,4.32),wood)
 		var edge := box(self,Vector3(x,4.93,2.04),Vector3(.62,.13,.81),brass)
 		edge.rotation.z=.08
-	box(self,Vector3(1028.8,3.05,-1.44),Vector3(.55,6.18,5.0),masonry)
+	box(self,Vector3(1028.8,3.05,-2.48),Vector3(.55,6.18,2.3),masonry)
 	for i in range(7):
 		var x := 964.1+i*.31
 		var piece := box(self,Vector3(x,.13,-1.5+sin(i*1.9)*.24),
@@ -228,6 +231,7 @@ func reset(cp: int) -> void:
 	warned=false
 	finished=false
 	ending=0.0
+	bedroom_door.position.y=1.72
 	for i in range(2):
 		solved[i]=i==0 and cp>=18
 		slots[i]=SOLUTION[i] if solved[i] else INITIAL[i]
@@ -252,7 +256,10 @@ func tick(dt: float) -> void:
 	game.fill.light_energy=1.55
 	if finished:
 		ending=move_toward(ending,1.0,dt*.38)
-		game.cam.ending=ending*.37
+		bedroom_door.position.y=lerpf(1.72,5.45,smoothstep(0.0,.43,ending))
+		player.position.x=lerpf(crossing_from.x,1030.0,smoothstep(.18,1.0,ending))
+		if ending>=1.0:
+			game.dawn.enter()
 		return
 	for i in range(2):
 		if absf(x-DIALS[i])<1.2 and not solved[i] and Input.is_action_just_pressed("use"):
@@ -293,6 +300,7 @@ func tick(dt: float) -> void:
 		return
 	if x>1024.1 and x<1026.7 and solved[1] and Input.is_action_just_pressed("use"):
 		finished=true
+		crossing_from=player.position
 		player.frozen=true
 		game.cue("voice",Vector3(1025,1,-1.5))
 		if not game.testing:
