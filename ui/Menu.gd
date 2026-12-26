@@ -19,7 +19,7 @@ func _ready():
 	panel.position=Vector2(88,94)
 	panel.add_theme_constant_override("separation",6)
 	volume(game.save.read("volume",.8))
-	video(game.save.read("lite",true))
+	video(game.save.read("lite",false))
 	if game.save.read("full",false):DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	home()
 func clear(id):

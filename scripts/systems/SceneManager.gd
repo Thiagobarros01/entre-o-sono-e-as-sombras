@@ -87,6 +87,11 @@ func restart(cp):
 	player.dying=false
 	player.grabbed=false
 	player.face=1
+	player.fear=0
+	player.turn=0
+	player.landing=0
+	player.crouch=false
+	player.reach=0
 	player.climb=0
 	player.conceal=0
 	player.waking=1.22 if cp==0 else 0
@@ -98,9 +103,14 @@ func restart(cp):
 	delay=0
 	finale=0
 	cam.ending=0
+	cam.impact=0
+	cam.v_offset=0
 	cam.position=Vector3(player.position.x+1,3.02,7.45)
 	cam.rotation.x=-.147
 	fill.position=player.position+Vector3(.64,1.42,1.16)
+	room.dressing.seconds=0.0 if cp==0 else 9.0
+	room.memory.reset(cp)
+	lights.reveal=0
 	room._process(0)
 	lights._process(0)
 	ai.reset(cp)
@@ -122,10 +132,14 @@ func capture():
 	delay=1.6
 func mark(cp):
 	checkpoint=cp
+	if cp==1:lights.reveal=1.3
 	if cp>0:cue("metal",player.position)
 	if not testing:save.write("checkpoint",cp)
 func _physics_process(dt):
-	fill.position=player.position+Vector3(.64,1.42,1.16)
+	fill.position=player.position+(Vector3(.24,.38,.74) if player.crouch else Vector3(.64,1.42,1.16))
+	fx.material.set_shader_parameter("fear",player.fear)
+	fx.material.set_shader_parameter("bars",.031+.039*maxf(cam.ending,player.waking*.81))
+	fill.light_energy=.085 if player.hidden else (.33 if player.crouch else .94)
 	if delay>0:
 		delay-=dt
 		ai.pose(dt,0)

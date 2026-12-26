@@ -16,6 +16,7 @@ Abra o PowerShell na raiz. Python 3 com NumPy e Pillow gera mapas e efeitos. O B
 python scripts/tools/textures.py
 python scripts/tools/foley.py
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/tools/build.py
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/tools/dressing.py
 & '..\..\Ferramentas\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe' --headless --import
 ```
 
@@ -28,3 +29,11 @@ Para editar um modelo individual, abra o .blend correspondente e exporte em glTF
 - Os checkpoints 0, 1 e 2 recompõem porta, baú, posição e estado da criatura. Não serializam um instante de física. O retorno ao menu mantém o último checkpoint.
 - MonsterAI recebe eventos de passo do controlador. A entrada na fuga reposiciona a criatura atrás da criança. A passagem sob o móvel encerra a perseguição. A câmera se afasta e desce na escada.
 - AudioManager reutiliza 14 vozes espaciais além da chuva contínua. LightingManager limita luzes e sombras pela distância. O perfil econômico conserva o mesmo renderizador.
+
+## Direção de cena do capítulo I
+
+SetDressing posiciona retratos, móbile, galhos, lustres e lances de escada distantes. A folha direita de cada armário é articulada em execução em torno da dobradiça. MemoryBeat controla o trem e a mão no vidro. SceneManager reinicia esses eventos nos checkpoints. A pausa de escuta da Mãe ocorre uma vez por tentativa junto ao primeiro armário do corredor de patrulha.
+
+Para gerar apenas os dois personagens, use build.py com os argumentos finais -- --actors. Preserve os pivôs Scarf e FootL/R da criança, Skirt e HandL/R da Mãe e Digit0 a Digit4 da mão no vidro. O gerador dressing.py importa as funções de modelagem de build.py. Execute ambos pela raiz do projeto.
+
+O teste route aceita -- --cinema para usar o perfil completo e capturar momentos do percurso. Sem o argumento, a versão com janela usa o perfil econômico. As capturas são locais e ficam fora do versionamento.

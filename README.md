@@ -17,7 +17,7 @@ Abra **JOGAR.cmd** nesta pasta. O iniciador usa o Godot 4.8 instalado na pasta F
 | E + direção | Segurar o baú e empurrar ou puxar |
 | Esc | Pausar ou voltar |
 
-As teclas de jogo podem ser trocadas em Configurações. Esc permanece reservado. O modo econômico vem ativo e reduz resolução interna, brilho e sombras. O modo cinematográfico ativa sombras locais e bloom. Ambos usam Forward+.
+As teclas de jogo podem ser trocadas em Configurações. Esc permanece reservado. O perfil cinematográfico é o padrão para instalações novas. Ativa MSAA 4×, oclusão ambiente, névoa volumétrica, profundidade de campo em cenas específicas, sombras locais e bloom. O perfil econômico reduz a resolução interna e desliga esses efeitos. A seleção salva tem prioridade. Ambos usam Forward+.
 
 O jogo salva o trecho ao começar e ao alcançar cada um dos dois checkpoints. Continuar volta ao último trecho salvo. Novo jogo substitui esse progresso. A transição ao final da escada retorna ao menu. Configurações e progresso ficam em user://casa.cfg.
 

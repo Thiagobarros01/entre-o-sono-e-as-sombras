@@ -1,5 +1,5 @@
 extends RefCounted
-enum State { IDLE,PATROL,SUSPICIOUS,INVESTIGATE,SEARCH,CHASE,CAPTURE,RETURN }
+enum State { IDLE,PATROL,SUSPICIOUS,INVESTIGATE,SEARCH,CHASE,CAPTURE,RETURN,LISTEN }
 var state=State.IDLE
 var actor
 var target=22.0
@@ -7,6 +7,7 @@ var elapsed=0.0
 var pace=0.0
 var look=-1
 var alert=0.0
+var listened=false
 var forced=false
 var game
 var last_seen=0.0
@@ -20,8 +21,14 @@ func switch(next):
 func reset(cp):
 	actor.position=Vector3(27 if cp==2 else 28.7,0,-.38)
 	look=-1
+	actor.rotation.y=PI
+	pace=0
+	reach=0
+	actor.get_node("Body").rotation.z=0
+	actor.get_node("Body/Skirt").rotation.z=0
 	alert=0
 	forced=false
+	listened=false
 	switch(State.IDLE)
 func hear(x,power):
 	if state in [State.PATROL,State.RETURN,State.SEARCH] and absf(x-actor.position.x)<power:
@@ -34,14 +41,18 @@ func tick(dt):
 	elapsed+=dt
 	var moving=0.0
 	if x>=32 and not forced:
+		game.lights.reveal=1.3
+		game.cam.impact=.102
 		forced=true
 		actor.position.x=clampf(actor.position.x,28.25,30.55)
 		switch(State.CHASE)
 	if x>47.64:
+		p.fear=move_toward(p.fear,0.0,dt*.56)
 		if state!=State.SEARCH:switch(State.SEARCH)
+		var walking=actor.position.x<46.91
 		actor.position.x=move_toward(actor.position.x,46.92,dt*4)
 		look=1
-		pose(dt,2)
+		pose(dt,2 if walking else 0)
 		return
 	if state==State.IDLE:
 		if x>18.45 and game.checkpoint<2:
@@ -54,7 +65,17 @@ func tick(dt):
 			alert+=dt
 		else:alert=maxf(0,alert-dt*1.6)
 		if alert>.63 and state!=State.CHASE:switch(State.CHASE)
+		if not listened and p.hidden and absf(x-22)<.1 and absf(dx)<1.43 and state in [State.PATROL,State.INVESTIGATE,State.RETURN]:
+			listened=true
+			switch(State.LISTEN)
+			game.cue("voice",actor.position)
 		match state:
+			State.LISTEN:
+				if not p.hidden:
+					switch(State.CHASE)
+				elif elapsed>1.83:
+					target=19.25
+					switch(State.PATROL)
 			State.PATROL,State.RETURN:
 				moving=1.57
 				if absf(target-actor.position.x)<.04:
@@ -81,24 +102,55 @@ func tick(dt):
 			actor.position.x=move_toward(actor.position.x,target,dt*moving)
 	p.fear=clampf(1-absf(dx)/9,0,1)
 	pose(dt,moving)
+var reach=0.0
 func pose(dt,speed):
 	var prev=pace
 	pace+=dt*speed*1.89
-	if int(prev/PI)!=int(pace/PI):game.cue("heavy",actor.position)
+	var footfall=int(prev/PI)!=int(pace/PI)
+	if footfall:
+		game.cue("heavy",actor.position)
+		game.cam.impact=maxf(game.cam.impact,.048*game.player.fear)
 	var b=actor.get_node("Body")
-	actor.rotation.y=lerp_angle(actor.rotation.y,PI if look<0 else 0,dt*4)
-	var bend=.09
-	if state==State.SEARCH:bend=.65+.28*sin(elapsed*2)
-	if state==State.CHASE:bend=.47
-	if state==State.CAPTURE:bend=1.12
-	b.rotation.z=lerpf(b.rotation.z,-bend*.48+.028*sin(pace),dt*5)
-	b.position.y=3.15+.062*sin(pace*2)-bend*.29
-	b.get_node("Head").rotation.z=bend*.57+sin(elapsed*2)*.134
-	b.get_node("Head").rotation.x=.59 if state==State.SUSPICIOUS else .12*sin(elapsed)
+	var skirt=b.get_node("Skirt")
+	var head=b.get_node("Head")
+	var chase=state==State.CHASE
+	var caught=state==State.CAPTURE
+	var searching=state==State.SEARCH
+	var listening=state in [State.LISTEN,State.SUSPICIOUS]
+	var tension=clampf(speed/4.9,0,1)
+	var breath=sin(elapsed*2.15)
+	var bend=.13+.024*breath
+	if searching:bend=.77+.26*sin(elapsed*2.35)
+	if listening:bend=.04
+	if state==State.LISTEN:bend=.13+.96*smoothstep(.08,.86,elapsed)
+	if chase:bend=.52
+	if caught:bend=1.19
+	reach=move_toward(reach,1.0 if caught else 0.0,dt*2.75)
+	actor.rotation.y=lerp_angle(actor.rotation.y,PI if look<0 else 0,1-exp(-dt*5))
+	b.rotation.z=lerpf(b.rotation.z,-bend+.036*sin(pace),1-exp(-dt*5.7))
+	b.position.y=3.12+.061*sin(pace*2)*tension-.11*bend-.19*reach
+	# Mantém a barra próxima ao chão enquanto a coluna dobra.
+	skirt.rotation.z=-b.rotation.z+.049*sin(pace-.47)*tension
+	skirt.rotation.y=sin(pace-.81)*.109*tension
+	skirt.scale.y=b.position.y/3.09
+	var snap=smoothstep(.21,.32,elapsed)*(1.0-smoothstep(.53,.79,elapsed))
+	head.rotation.z=lerpf(head.rotation.z,bend*.55-.27+.086*breath+.48*snap,1-exp(-dt*13))
+	head.rotation.x=lerpf(head.rotation.x,.73 if listening else .108*sin(elapsed*1.64),1-exp(-dt*7))
+	head.rotation.y=lerpf(head.rotation.y,(.82*sin(elapsed*2.1) if searching else -.31*snap)*look,1-exp(-dt*9))
 	for s in [-1,1]:
 		var side="R" if s>0 else "L"
-		var k=sin(pace)*s*minf(.53,speed*.19)
-		b.get_node("Leg"+side).rotation.z=k+bend
+		var leg=b.get_node("Leg"+side)
 		var arm=b.get_node("Arm"+side)
-		arm.rotation.z=lerpf(arm.rotation.z,bend-k+.13+(.75 if state in [State.CHASE,State.CAPTURE] else .0),dt*6)
-		arm.get_node("Elbow"+side).rotation.z=.13+.119*sin(elapsed*2+s)
+		var elbow=arm.get_node("Elbow"+side)
+		var hand=elbow.get_node("Hand"+side)
+		var swing=sin(pace)*s*tension
+		leg.rotation.z=-b.rotation.z+.11*swing
+		leg.get_node("Knee"+side).rotation.z=-.113*maxf(0,-s*cos(pace))*tension
+		var forward=.03-.36*swing+.07*breath
+		if chase:forward=.83-.36*swing
+		if searching:forward=.27+s*.22+.18*breath
+		if state==State.LISTEN:forward=.12+.21*s
+		if caught:forward=-.15+s*.08
+		arm.rotation.z=lerpf(arm.rotation.z,-b.rotation.z+forward,1-exp(-dt*6))
+		elbow.rotation.z=lerpf(elbow.rotation.z,.19+.127*sin(elapsed*2+s)-reach*.11,1-exp(-dt*8))
+		hand.rotation.z=.18*sin(elapsed*3+s)+.59*reach+.14

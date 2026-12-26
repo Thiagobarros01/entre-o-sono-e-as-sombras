@@ -2,3 +2,5 @@
 *.blend1
 docs/capturas/*.png
 *.log
+
+__pycache__/
