@@ -13,6 +13,7 @@ var time=0.0
 var fear=0.0
 var reach=0.0
 var dying=false
+var hug=0.0
 var waking=0.0
 var climb=0.0
 var climb_from=Vector3.ZERO
@@ -44,7 +45,7 @@ func _physics_process(dt):
 		return
 	var axis=Input.get_axis("left","right") if not (hidden or frozen) else 0.0
 	var x=position.x
-	crouch=hidden or Input.is_action_pressed("duck") or (x>47.46 and x<50.54)
+	crouch=hidden or Input.is_action_pressed("duck") or (x>47.46 and x<50.54) or (x>185.46 and x<188.54)
 	var h=0.59 if crouch else 1.22
 	$Shape.shape.height=h
 	$Shape.position.y=h*.5
@@ -70,54 +71,68 @@ func _physics_process(dt):
 	landing=maxf(0,landing-dt)
 	var moving=Vector2(velocity.x,velocity.z).length()
 	var prev=step
-	step+=moving*dt*lerpf(8.4,5.55,smoothstep(2,5.9,moving))
+	# O som coincide com o início do apoio, não com o joelho no alto.
+	if is_on_floor():step+=moving*dt*lerpf(7.55,4.36,smoothstep(1.5,5.9,moving))
 	if is_on_floor() and int(prev/PI)!=int(step/PI): foot.emit(1 if crouch else (9 if sprint else 4))
 	pose(dt,moving)
 
+var stride=0.0
+var look_back=0.0
+var gaze=0.0
+var airborne=0.0
 var turn=0.0
 var previous_speed=0.0
 var lean=0.0
 
 func pose(dt,moving):
 	var air=not is_on_floor() and waking<=0 and climb<=0
-	var amount=minf(1,moving/2)
+	stride=lerpf(stride,minf(1,moving/2),1-exp(-dt*18))
+	var amount=stride
 	var running=smoothstep(3,5.9,moving)
-	var wave=sin(step)*amount
+	var wave=cos(step)*amount
+	airborne=lerpf(airborne,1.0 if air else 0.0,1-exp(-dt*21))
 	var low=1.0 if crouch and not dying else landing*1.75
 	waking=maxf(0,waking-dt)
 	reach=maxf(0,reach-dt)
 	var follow=1-exp(-dt*14)
-	var braking=clampf((moving-previous_speed)*face*1.6,-.28,.28)
+	var braking=clampf((moving-previous_speed)*.72,-.18,.18)
 	previous_speed=moving
 	lean=lerpf(lean,braking,follow)
 	model.rotation.y=lerp_angle(model.rotation.y,0 if face>0 else PI,follow)
 	var body=model.get_node("Body")
 	var head=body.get_node("Head")
 	var breath=sin(time*(3.3+fear*3))
-	var height=.477-.262*low-.031*running-.043*absf(wave)+.008*breath
+	var height=.474-.242*low-.02*running-.038*absf(wave)+.008*breath
+	height+=running*.028*maxf(0.,-sin(step*2.0))
 	var pitch=-.055-.19*amount-.148*running-.985*low-lean
-	if air:pitch=-.24+.022*velocity.y
+	if air:pitch=-.23+.027*velocity.y
 	if crouch and not dying:
 		pitch=-1.53+.049*wave
 		height=.221+.013*absf(wave)
 	if grabbed:pitch=-.39 if face*velocity.x>=0 else .19
 	if climb>0:pitch=-.46
+	if hug>0:pitch=-.12-.09*hug
 	if dying:
 		height=.111
 		pitch=-1.53
 	body.position.y=lerpf(body.position.y,height,1-exp(-dt*21))
 	body.rotation.z=lerpf(body.rotation.z,pitch,follow)
-	body.rotation.y=.101*wave if not grabbed else 0.0
-	body.rotation.x=.048*cos(step)*amount
+	body.rotation.y=lerpf(body.rotation.y,.119*wave if not grabbed else 0.0,follow)
+	body.rotation.x=lerpf(body.rotation.x,.062*sin(step)*amount,follow)
 	conceal=move_toward(conceal,1.0 if hidden else 0.0,dt*3.1)
 	model.position.z=-.96*conceal
 	model.visible=conceal<.86
 	if waking>0:
 		body.position.y=.49-.32*smoothstep(.32,.84,waking)
 		body.rotation.z=1.52*smoothstep(.25,.91,waking)
-	var glance=1.16 if fear>.29 and velocity.x>4 and sin(time*2)>.58 else 0.0
+	var glance=1.32*smoothstep(.29,.78,sin(time*2.6)) if fear>.23 and velocity.x>4 else 0.0
+	var focus=0.
+	if position.x>93 and position.x<105:focus=.47
+	if position.x>110 and position.x<126:focus=.24
+	if hug>.95 and fear>.1:glance=1.47
+	gaze=lerpf(gaze,focus,1-exp(-dt*5))
 	turn=lerpf(turn,glance,follow*.65)
-	head.rotation.z=lerpf(head.rotation.z,.06+.69*low+.19*running+.047*breath+fear*.46+reach*.41,follow)
+	head.rotation.z=lerpf(head.rotation.z,gaze+.06+.69*low+.19*running+.047*breath+fear*.46+reach*.41-hug*.37,follow)
 	head.rotation.y=turn+.18*sin(time*2.7)*fear
 	var scarf=body.get_node("Scarf")
 	scarf.rotation.z=lerpf(scarf.rotation.z,-amount*.67-running*.37+.13*wave+clampf(velocity.y*.077,-.49,.49),follow*.71)
@@ -129,17 +144,26 @@ func pose(dt,moving):
 		var shoe=knee.get_node("Foot"+side)
 		var swing=wave*s
 		# Duas hastes de 21,7 cm. O calcanhar sobe na fase de balanço.
-		var lift=maxf(0,s*cos(step))*amount
-		var foot_x=(.171+.058*running)*swing
+		# Apoio linear em relação ao chão e retorno em arco.
+		var cycle=fposmod(step+(0. if s>0 else PI),TAU)/TAU
+		var stance=lerpf(.426,.305,running)
+		var arc=clampf((cycle-stance)/(1.-stance),0.,1.)
+		var lift=sin(arc*PI)*amount
+		var travel=1.-2.*cycle/stance if cycle<stance else 2.*smoothstep(0.,1.,arc)-1.
+		var foot_x=lerpf(.177,.219,running)*travel*amount
 		if grabbed and velocity.x*face<0:foot_x=-foot_x
 		var foot_y=body.position.y-.059-lift*(.113+.101*running)
 		var length=clampf(Vector2(foot_x,foot_y).length(),.11,.434)
 		var flex=acos(length/.434)
 		var thigh=atan2(foot_x,foot_y)+flex-body.rotation.z
 		var calf=-2*flex
-		if air or climb>0:
-			thigh=.94+s*.52+velocity.y*.045
-			calf=-1.04-s*.27
+		if air:
+			var tuck=smoothstep(-5.,4.,velocity.y)
+			thigh=lerpf(thigh,.47+.55*tuck+s*(.3+.28*tuck),airborne)
+			calf=lerpf(calf,-.52-.75*tuck-s*.19,airborne)
+		if climb>0:
+			thigh=.88+s*.64
+			calf=-1.23-s*.28
 		if crouch and not dying:
 			thigh=1.39+.51*swing
 			calf=-1.52+.3*lift
@@ -155,10 +179,13 @@ func pose(dt,moving):
 		if crouch:
 			shoulder=1.05-.57*swing
 			elbow=.85+.24*swing
-		if air:shoulder=.52+s*.71-velocity.y*.11
+		if air:shoulder=.41+s*.65-velocity.y*.105
 		if grabbed or reach>0:
-			shoulder=1.32-body.rotation.z
+			shoulder=1.32-body.rotation.z+.17*s*sin(reach*7.)
 			elbow=.37
+		if hug>0:
+			shoulder=.96+.61*sin(hug*PI)+s*.11
+			elbow=1.29*hug+.18*s
 		if climb>0:shoulder=1.62+climb
 		if dying:shoulder=.99+s*.48
 		arm.rotation.z=lerpf(arm.rotation.z,shoulder,follow)

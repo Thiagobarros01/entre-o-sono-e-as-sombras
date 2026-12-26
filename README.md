@@ -13,13 +13,13 @@ Abra **JOGAR.cmd** nesta pasta. O iniciador usa o Godot 4.8 instalado na pasta F
 | Espaço | Saltar |
 | Shift | Correr |
 | Ctrl | Abaixar e rastejar |
-| E | Abrir, entrar, sair ou subir de uma borda |
+| E | Interagir com objetos, abrir, esconder-se, sair ou subir de uma borda |
 | E + direção | Segurar o baú e empurrar ou puxar |
 | Esc | Pausar ou voltar |
 
 As teclas de jogo podem ser trocadas em Configurações. Esc permanece reservado. O perfil cinematográfico é o padrão para instalações novas. Ativa MSAA 4×, oclusão ambiente, névoa volumétrica, profundidade de campo em cenas específicas, sombras locais e bloom. O perfil econômico reduz a resolução interna e desliga esses efeitos. A seleção salva tem prioridade. Ambos usam Forward+.
 
-O jogo salva o trecho ao começar e ao alcançar cada um dos dois checkpoints. Continuar volta ao último trecho salvo. Novo jogo substitui esse progresso. A transição ao final da escada retorna ao menu. Configurações e progresso ficam em user://casa.cfg.
+O jogo salva o trecho ao começar e ao alcançar cada um dos sete checkpoints. Continuar volta ao último trecho salvo. Novo jogo substitui esse progresso. A escadaria leva ao andar inferior. No final, Rever desfecho abre o último quarto. Configurações e progresso ficam em user://casa.cfg.
 
 ## Produção e testes
 

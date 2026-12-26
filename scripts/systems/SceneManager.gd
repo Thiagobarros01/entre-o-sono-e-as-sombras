@@ -26,6 +26,8 @@ var lights
 var fx
 var gate
 var fill
+const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39]
+var lower=preload("res://scripts/systems/LowerFloor.gd").new()
 var checkpoint=0
 var ai=preload("res://scripts/monsters/MonsterAI.gd").new()
 var interact=preload("res://scripts/interactions/InteractionSystem.gd").new()
@@ -73,6 +75,8 @@ func _ready():
 	player.foot.connect(foot)
 	audio=preload("res://scripts/systems/AudioManager.gd").new()
 	add_child(audio)
+	add_child(lower)
+	lower.setup(self)
 	restart(0)
 	if not testing:
 		menu=preload("res://ui/Menu.gd").new()
@@ -80,7 +84,7 @@ func _ready():
 
 func restart(cp):
 	checkpoint=cp
-	player.position=Vector3([-2.0,19.14,31.65][cp],.01,0)
+	player.position=Vector3(SPAWN[cp],.01,0)
 	player.velocity=Vector3.ZERO
 	player.frozen=false
 	player.hidden=false
@@ -89,6 +93,12 @@ func restart(cp):
 	player.face=1
 	player.fear=0
 	player.turn=0
+	player.step=0
+	player.stride=0
+	player.airborne=0
+	player.gaze=0
+	player.previous_speed=0
+	player.lean=0
 	player.landing=0
 	player.crouch=false
 	player.reach=0
@@ -114,6 +124,7 @@ func restart(cp):
 	room._process(0)
 	lights._process(0)
 	ai.reset(cp)
+	lower.reset(cp)
 	interact.door_open=cp>0
 	room.hinge.rotation.y=-.16 if cp>0 else -1.36
 	gate.position.y=-6 if cp>0 else 2
@@ -122,7 +133,7 @@ func restart(cp):
 
 func foot(power):
 	cue("step",player.position)
-	ai.hear(player.position.x,power)
+	if checkpoint<3:ai.hear(player.position.x,power)
 func cue(id,at):
 	audio.play_at(id,at)
 func capture():
@@ -146,6 +157,9 @@ func _physics_process(dt):
 		fx.material.set_shader_parameter("fade",1-smoothstep(0,1.4,delay))
 		if delay<=0:restart(checkpoint)
 		return
+	if checkpoint>=3:
+		lower.tick(dt)
+		return
 	if player.waking<=0 and player.climb<=0:interact.tick(self,dt)
 	var x=player.position.x
 	if checkpoint==0 and x>18.81:mark(1)
@@ -157,4 +171,7 @@ func _physics_process(dt):
 		player.frozen=true
 		player.velocity.x=1.54 if x<61 else 0.0
 		fx.material.set_shader_parameter("fade",smoothstep(4.6,6.6,finale))
-		if finale>=6.8 and not testing:menu.main()
+		if finale>=6.8:
+			restart(3)
+			mark(3)
+			fx.material.set_shader_parameter("fade",1.0)

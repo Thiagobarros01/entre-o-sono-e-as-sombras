@@ -15,8 +15,10 @@ Abra o PowerShell na raiz. Python 3 com NumPy e Pillow gera mapas e efeitos. O B
 ```powershell
 python scripts/tools/textures.py
 python scripts/tools/foley.py
+python scripts/tools/chimes.py
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/tools/build.py
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/tools/dressing.py
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/tools/lower_floor.py
 & '..\..\Ferramentas\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe' --headless --import
 ```
 
@@ -37,3 +39,19 @@ SetDressing posiciona retratos, móbile, galhos, lustres e lances de escada dist
 Para gerar apenas os dois personagens, use build.py com os argumentos finais -- --actors. Preserve os pivôs Scarf e FootL/R da criança, Skirt e HandL/R da Mãe e Digit0 a Digit4 da mão no vidro. O gerador dressing.py importa as funções de modelagem de build.py. Execute ambos pela raiz do projeto.
 
 O teste route aceita -- --cinema para usar o perfil completo e capturar momentos do percurso. Sem o argumento, a versão com janela usa o perfil econômico. As capturas são locais e ficam fora do versionamento.
+
+## O andar inferior
+
+A escada marca a passagem entre os dois espaços físicos. SceneManager aplica o corte no escuro e recompõe o jogador no início da oficina. As coordenadas de retorno estão em SPAWN. Os três índices originais foram preservados.
+
+| Índice | Local de retorno | Estado restaurado |
+|---|---|---|
+| 3 | Casa de máquinas | Mostradores desalinhados |
+| 4 | Galeria de espelhos | Primeira grade aberta |
+| 5 | Salão dos sinos | Duas grades abertas, trem disponível |
+| 6 | Corredor dos vultos | Distração resolvida, última fuga pronta |
+| 7 | Quarto de volta | Passagem fechada atrás da criança, coelho na cama |
+
+LowerFloor coordena quatro módulos. LowerScenery cria o espaço e atrasa os reflexos em até 39 ciclos de física. MemoryPuzzles trata os ponteiros e a sequência de luzes. BellHunt controla a investigação do trem e usa as articulações de MonsterAI. ReturnHome sincroniza a aproximação, o abraço, o relógio, a sombra e o corte final. A marca finished permite rever o desfecho pelo menu.
+
+O gerador lower_floor.py usa os auxiliares de build.py. Conservar os nomes Needle e Wheel ao alterar a caldeira e os dois nós Ponteiro do relógio. Os três timbres mecânicos, pulsações, batidas e tique-taque vêm de chimes.py.

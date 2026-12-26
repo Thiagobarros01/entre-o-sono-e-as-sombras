@@ -60,7 +60,8 @@ func home():
 		button("Reiniciar trecho",start.bind(game.checkpoint))
 	else:
 		var cp=game.save.read("checkpoint",-1)
-		var cont=button("Continuar",start.bind(cp))
+		var done=cp==7 and game.save.read("finished",false)
+		var cont=button("Rever desfecho" if done else "Continuar",start.bind(cp))
 		cont.disabled=cp<0
 		var newgame=button("Novo jogo",start.bind(0))
 		if cp<0:newgame.grab_focus()
@@ -74,6 +75,7 @@ func main():
 	game.restart(0)
 	home()
 func start(cp):
+	if cp==0:game.save.write('finished',false)
 	game.restart(cp)
 	game.mark(cp)
 	resume()
