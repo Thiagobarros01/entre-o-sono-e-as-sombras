@@ -73,7 +73,7 @@ func home():
 func chapters():
 	clear("chapters")
 	title("Capítulos")
-	for row in [["I - A casa",7],["II - A Vigília",9],["III - O quarto impossível",13]]:
+	for row in [["I - A casa",7],["II - A Vigília",9],["III - O quarto impossível",13],["IV - O reservatório dos que dormem",15],["V - O berçário vazio",17]]:
 		button(row[0],start.bind(row[1]))
 	button("Voltar",settings)
 func main():

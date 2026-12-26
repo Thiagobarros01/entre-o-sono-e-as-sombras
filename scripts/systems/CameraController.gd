@@ -32,8 +32,17 @@ func _process(dt):
 		for center in [279.,337.,419.,501.]:
 			if absf(x-center)<6:lead=clampf(center-x,-1.98,1.98)
 	if x>750 and x<845:giant=.82
+	var sleeping_hall := smoothstep(790.0,797.0,x) * (1.0-smoothstep(823.0,832.0,x))
+	lead += .96 * sleeping_hall
 	if x>128 and x<139:lead=clampf(134.-x,-1.36,1.36)
 	var target=Vector3(maxf(-1.75,x+lead),3.02+giant*1.32,7.45+giant*3.17)
+	var mirror_room := smoothstep(756.0,762.0,x)*(1.0-smoothstep(785.0,792.0,x))
+	target+=Vector3(.52,.28,.78)*mirror_room
+	target += Vector3(0,.19,.48)*sleeping_hall
+	var rail_hall := smoothstep(830.0,835.0,x)*(1.0-smoothstep(844.0,850.0,x))
+	target += Vector3(.95,-.73,-1.95)*rail_hall
+	var caretaker_hall := smoothstep(1004.0,1009.0,x)*(1.0-smoothstep(1018.0,1023.0,x))
+	target+=Vector3(.44,.87,1.36)*caretaker_hall
 	if x>126 and x<141:target+=Vector3(0,.35,1.7)*smoothstep(126,131,x)*(1-smoothstep(137,141,x))
 	if x>190 and actor.hug>.1:
 		target+=Vector3(.08,.6,1.28)*(1.0-closeup)

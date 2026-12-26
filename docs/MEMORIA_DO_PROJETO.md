@@ -13,15 +13,18 @@ Little Nightmares, Limbo e Inside são referências de escala, silêncio, ritmo,
 - Godot 4.8, renderizador Forward+, Blender 5.3. Projeto principal em `scenes/environments/Chapter.tscn` e `scripts/systems/SceneManager.gd`.
 - Capítulo I começa no quarto, passa pelo corredor, pela Mãe Sem Rosto, pelo átrio de três alas e pelo andar inferior. Os checkpoints originais 0 a 8 estão no projeto. `ReturnHome.gd` conduz a transição ao capítulo II.
 - Capítulo II, **A Vigília**, usa `scripts/systems/DreamChapter.gd`, coordenadas X 603 a 701 e checkpoints 9 a 12. Existem um puzzle de três mostradores, travessia durante ciclos de escuta, manivela, perseguição e coelho na saída. A criatura `Vigilia` foi criada por `scripts/tools/dream.py`. O cenário recebeu `RibArch`, `CribTower` e `RootHand`, gerados por `scripts/tools/nightmare_sets.py`. Os arquivos editáveis ficam em `assets/models/blender` e os GLBs em `assets/models`.
-- Capítulo III, **O quarto impossível**, usa `scripts/systems/NightmareThree.gd`, coordenadas X 753 a 857 e checkpoints 13 e 14. Há quarto distorcido, sombra da criança, colosso, aparição da Mãe e uma saída interativa. A fase é **curta** e precisa de mais elaboração artística, puzzles e acontecimentos para alcançar a ambição do projeto. O estado atual é um percurso funcional, não uma fase definitiva.
+- Capítulo III, **O quarto impossível**, usa `scripts/systems/NightmareThree.gd`, coordenadas X 753 a 857 e checkpoints 13 e 14. A galeria ensina a alinhar a sombra em pé e depois pede a posição agachada sob a ronda do colosso. O dormitório mantém as três criaturas adormecidas e a grade de contrapeso. A porta enraizada encerra o capítulo e antecipa o IV.
 - `ui/Menu.gd` mantém Continuar e Novo jogo na tela principal. Há seleção de capítulos dentro de Configurações para revisão. Conferir se a seleção está bloqueada por progresso antes de publicar o jogo.
 - O teste `scripts/tests/dream_chapter.gd` percorreu o capítulo II com soluções conhecidas e chegou ao III. `scripts/tests/nightmare_three.gd` percorreu o III até a saída. `scripts/tests/dream_restore.gd` verificou a transição e o reinício após captura nos checkpoints do II. Também houve execução renderizada em janela. Isso demonstra uma rota testada, não substitui teste humano de dificuldade, atmosfera e todos os caminhos possíveis.
 - O executável Windows e o PCK são exportações locais, ignoradas pelo Git. Para jogar a versão da fonte use `JOGAR.cmd`. Para exportar, use `export_presets.cfg` e Godot 4.8.
 
 ## Problemas que a próxima pessoa deve enfrentar primeiro
 
+O roteiro de validação da passagem e da recuperação pelo checkpoint 14 está
+em [Dormitório do Capítulo III](Dormitorio_do_Capitulo_III.md).
+
 1. Rever visualmente o capítulo II em jogo. O usuário mostrou uma captura em que espelho, discos, cama e cortina formavam uma fileira repetitiva. Parte dessa composição foi refeita com três modelos originais, mas materiais, volumetria, sombras, poses e variedade de ambientes ainda precisam de um passe artístico sério. Não declarar arte final com base em uma única captura.
-2. Alongar o capítulo III com acontecimentos distintos. Hoje sua travessia é principalmente lateral, com salto e agachamento. Criar puzzles que obriguem a interpretar as anomalias e variar a arquitetura. O colosso deve ganhar comportamento e animação legíveis, com oportunidade de aprendizado e rotas de proteção.
+2. Observar um jogador novo na galeria do III e medir quanto tempo leva para associar a marca no piso à silhueta e perceber que a segunda exige agachar. A rota é completa no teste, mas a clareza das pistas e o ritmo da busca precisam de validação humana.
 3. Testar com jogador humano os capítulos II e III, inclusive falhas, retomada pelo menu e saídas. Os testes automatizados percorrem uma solução conhecida. Medir colisões, câmera, tempo de leitura de pistas e desempenho em perfil cinematográfico.
 4. Revisar `ui/Menu.gd` e salvamento. A seleção de capítulos serve à revisão e não deve adiantar o progresso normal sem uma decisão de produto. Verificar o rótulo legado “Rever desfecho”, a marca `finished` e o que ocorre ao retomar no fim do capítulo III.
 5. Manter arquivos `.blend` e scripts geradores coerentes com os GLBs. A criatura atual usa pivôs e animação procedural. Um rig mais completo, movimento com peso e materiais de pele, tecido e osso devem substituir o acabamento temporário sem quebrar a silhueta e as colisões.
@@ -35,11 +38,11 @@ O arco deve formar uma única travessia. Cada final abre fisicamente o próximo 
 | I — A casa que cresceu | A criança desperta, percebe a sombra independente e segue o coelho. | Mãe Sem Rosto, esconderijos, casa distorcida, memórias no andar inferior. | Implementado, exige refinamento contínuo. |
 | II — A Vigília | O abraço do coelho leva a um dormitório onde dormir parece perigoso. | Mostradores, ciclos de escuta, Vigilantes, perseguição. | Percurso implementado e testado, arte em revisão. |
 | III — O quarto impossível | A criança sai do dormitório e encontra cópias de sua casa que mudam de escala e posição. | Colosso, sombra própria, camas e portas deslocadas. | Travessia curta implementada; expandir. |
-| IV — A casa sob a casa | A criança desce por uma estrutura de raízes e encanamentos. Descobre vestígios de uma perda sem explicação verbal. | Nível vertical em 2.5D, água subindo, válvulas, ecos auditivos e criatura que percebe vibração. | Proposta. |
-| V — O berçário vazio | Brinquedos e móveis revelam versões contraditórias da mesma lembrança. | Puzzle de iluminação e sombras, rotas alternativas visuais, novo encontro com o coelho. | Proposta. |
+| IV — O reservatório dos que dormem | A porta enraizada leva a um poço submerso. Três figuras dormem sob as raízes; a vibração acorda a criatura mais próxima. | Válvula, reservatório ascendente, grade e plataformas que formam uma subida; captura por ruído e checkpoint. | Primeiro percurso jogável integrado ao fim do III; revisão visual e de ritmo pendente. |
+| V — O berçário vazio | Brinquedos e móveis revelam versões contraditórias da mesma lembrança. | Dois projetores de sombra, abrigo e captura no corredor do Cuidador, reencontro com o coelho. | Percurso jogável conectado ao IV. Pistas disponíveis para revisão em primeira partida. |
 | VI — Antes do amanhecer | A criança reencontra o quarto inicial e decide se aproxima ou evita a memória que a casa deformou. | Retomada de mecânicas aprendidas, perseguição final curta, desfecho visual aberto. | Proposta. |
 
-Os capítulos IV a VI não estão implementados. Não preencher lacunas de narrativa com texto expositivo. Antes de produzir cada capítulo, fazer roteiro de cenas com início, desenvolvimento, ápice e transição, além de um mapa de ritmo entre exploração, puzzle, silêncio e ameaça. Introduzir apenas uma mecânica nova por trecho de aprendizagem e depois combiná-la com as anteriores.
+O Capítulo IV tem um primeiro percurso jogável, descrito em [Capítulo IV](Capitulo_IV.md). V e VI continuam como proposta. Não preencher lacunas de narrativa com texto expositivo. Antes de produzir cada capítulo, fazer roteiro de cenas com início, desenvolvimento, ápice e transição, além de um mapa de ritmo entre exploração, puzzle, silêncio e ameaça. Introduzir apenas uma mecânica nova por trecho de aprendizagem e depois combiná-la com as anteriores.
 
 ## Contratos técnicos e validação
 
@@ -52,4 +55,4 @@ Os capítulos IV a VI não estão implementados. Não preencher lacunas de narra
 
 ## Próxima sequência de trabalho recomendada
 
-Fazer um passe de composição no capítulo III, criar pelo menos dois ambientes com silhuetas distintas, ampliar a criatura gigante no Blender e dar a ela estados de observação, busca e captura claros. Em seguida criar dois puzzles ambientais com pistas visuais, testar uma partida completa em janela, corrigir colisões e câmera, reexportar e documentar o que realmente passou. Continuar a história pelo capítulo IV somente depois dessa revisão.
+Revisar o percurso vertical do IV em uma partida humana: legibilidade das três figuras, tempo de resposta da criatura, leitura da válvula e queda segura sobre as plataformas. Depois, desenhar o Capítulo V e sua ligação com a saída do poço; V ainda não existe.

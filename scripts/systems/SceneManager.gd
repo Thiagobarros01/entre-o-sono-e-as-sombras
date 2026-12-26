@@ -26,10 +26,12 @@ var lights
 var fx
 var gate
 var fill
-const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.,605.,630.5,650.5,671.,755.,833.]
+const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.,605.,630.5,650.5,671.,755.,833.,871.,949.,962.,986.]
 var lower=preload("res://scripts/systems/LowerFloor.gd").new()
 var dream=preload("res://scripts/systems/DreamChapter.gd").new()
 var nightmare=preload("res://scripts/systems/NightmareThree.gd").new()
+var nursery=preload("res://scripts/systems/EmptyNursery.gd").new()
+var underhouse=preload("res://scripts/systems/Underhouse.gd").new()
 var acting=preload("res://scripts/systems/BlenderActing.gd").new()
 var atrium=preload("res://scripts/systems/Atrium.gd").new()
 var checkpoint=0
@@ -85,6 +87,12 @@ func _ready():
 	dream.setup(self)
 	add_child(nightmare)
 	nightmare.setup(self)
+	add_child(underhouse)
+	underhouse.game=self
+	underhouse.build()
+	add_child(nursery)
+	nursery.game=self
+	nursery.build()
 	add_child(acting)
 	acting.register('Child',player.model)
 	acting.register('Mother',room.mother)
@@ -136,6 +144,8 @@ func restart(cp):
 	room.memory.reset(cp)
 	dream.reset(cp)
 	nightmare.reset(cp)
+	underhouse.reset(cp)
+	nursery.reset(cp)
 	lights.reveal=0
 	room._process(0)
 	lights._process(0)
@@ -186,6 +196,12 @@ func _physics_process(dt):
 			lower.tick(dt)
 			return
 		if checkpoint>=13:
+			if checkpoint>=17:
+				nursery.tick(dt)
+				return
+			if checkpoint>=15:
+				underhouse.tick(dt)
+				return
 			nightmare.tick(dt)
 			return
 		if checkpoint>=9:
