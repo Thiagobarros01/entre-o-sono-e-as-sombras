@@ -26,8 +26,10 @@ var lights
 var fx
 var gate
 var fill
-const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39]
+const SPAWN=[-2.0,19.14,31.65,89.,109.4,142.42,162.89,190.39,244.]
 var lower=preload("res://scripts/systems/LowerFloor.gd").new()
+var acting=preload("res://scripts/systems/BlenderActing.gd").new()
+var atrium=preload("res://scripts/systems/Atrium.gd").new()
 var checkpoint=0
 var ai=preload("res://scripts/monsters/MonsterAI.gd").new()
 var interact=preload("res://scripts/interactions/InteractionSystem.gd").new()
@@ -77,6 +79,11 @@ func _ready():
 	add_child(audio)
 	add_child(lower)
 	lower.setup(self)
+	add_child(acting)
+	acting.register('Child',player.model)
+	acting.register('Mother',room.mother)
+	add_child(atrium)
+	atrium.setup(self)
 	restart(0)
 	if not testing:
 		menu=preload("res://ui/Menu.gd").new()
@@ -84,6 +91,7 @@ func _ready():
 
 func restart(cp):
 	checkpoint=cp
+	acting.clear()
 	player.position=Vector3(SPAWN[cp],.01,0)
 	player.velocity=Vector3.ZERO
 	player.frozen=false
@@ -125,6 +133,7 @@ func restart(cp):
 	lights._process(0)
 	ai.reset(cp)
 	lower.reset(cp)
+	atrium.reset(cp)
 	interact.door_open=cp>0
 	room.hinge.rotation.y=-.16 if cp>0 else -1.36
 	gate.position.y=-6 if cp>0 else 2
@@ -145,7 +154,11 @@ func mark(cp):
 	checkpoint=cp
 	if cp==1:lights.reveal=1.3
 	if cp>0:cue("metal",player.position)
-	if not testing:save.write("checkpoint",cp)
+	if not testing:
+		if cp==0:
+			save.write("keys_found",0)
+			save.write("keepsakes",0)
+		save.write("checkpoint",cp)
 func _physics_process(dt):
 	fill.position=player.position+(Vector3(.24,.38,.74) if player.crouch else Vector3(.64,1.42,1.16))
 	fx.material.set_shader_parameter("fear",player.fear)
@@ -156,6 +169,9 @@ func _physics_process(dt):
 		ai.pose(dt,0)
 		fx.material.set_shader_parameter("fade",1-smoothstep(0,1.4,delay))
 		if delay<=0:restart(checkpoint)
+		return
+	if checkpoint==8:
+		atrium.tick(dt)
 		return
 	if checkpoint>=3:
 		lower.tick(dt)
@@ -172,6 +188,9 @@ func _physics_process(dt):
 		player.velocity.x=1.54 if x<61 else 0.0
 		fx.material.set_shader_parameter("fade",smoothstep(4.6,6.6,finale))
 		if finale>=6.8:
-			restart(3)
-			mark(3)
-			fx.material.set_shader_parameter("fade",1.0)
+			restart(8)
+			mark(8)
+			atrium.switched=true
+			atrium.transit=.48
+			player.frozen=true
+			fx.material.set_shader_parameter("fade",1.)

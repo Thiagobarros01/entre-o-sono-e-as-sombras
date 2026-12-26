@@ -21,7 +21,8 @@ func run():
 	var taps=0
 	var rest=0
 	var notes=[134.,131.,137.,131.]
-	for i in 6900:
+	var tour=preload('res://scripts/tests/wing_tour.gd').new()
+	for i in 19000:
 		await physics_frame
 		var x=p.position.x
 		var y=p.position.y
@@ -92,6 +93,7 @@ func run():
 				if game.finale>0:stage=14
 			14:
 				if game.finale>6.5:first_ok=game.ai.listened and game.captured==1 and y< -2
+				if game.checkpoint==8:tour.tick(game)
 				if game.checkpoint==3:stage=15
 			15,16,17:
 				var goal=[95.,99.,103.][stage-15]
@@ -142,7 +144,7 @@ func run():
 					stage=28
 			28:
 				if game.lower.ending.complete:break
-	var ok=first_ok and game.lower.ending.complete and game.checkpoint==7 and game.captured==1
+	var ok=game.atrium.mask==7 and game.atrium.keepsakes==7 and first_ok and game.lower.ending.complete and game.checkpoint==7 and game.captured==1
 	print("PASS " if ok else "FAIL ",p.position," captures ",game.captured," duration ms ",Time.get_ticks_msec()-start)
 	game.audio.stop_all()
 	await create_timer(.24,true,false,true).timeout

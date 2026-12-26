@@ -45,7 +45,10 @@ func _physics_process(dt):
 		return
 	var axis=Input.get_axis("left","right") if not (hidden or frozen) else 0.0
 	var x=position.x
-	crouch=hidden or Input.is_action_pressed("duck") or (x>47.46 and x<50.54) or (x>185.46 and x<188.54)
+	var tunnel=false
+	for anchor in [350.,488.4,514.]:
+		if absf(x-anchor)<1.58:tunnel=true
+	crouch=tunnel or hidden or Input.is_action_pressed("duck") or (x>47.46 and x<50.54) or (x>185.46 and x<188.54)
 	var h=0.59 if crouch else 1.22
 	$Shape.shape.height=h
 	$Shape.position.y=h*.5

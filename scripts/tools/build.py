@@ -127,7 +127,12 @@ def actor(mom):
     u=(i-2)*.039;length=.55-.059*abs(i-2)
     strand('Falange',[(u*.68,0,0,1),(u*1.19,-length*.36,.017,.81),(u*1.9+.036,-length*.78,.02,.61),(u*1.9+.119,-length,.04,.06)],.021,'bone',hand)
    lathe('Punho',[(-1.32,.095,.098),(-1.14,.074,.082)],'dress',e,fold=.1)
+ import sys
+ sys.path.insert(0,os.path.abspath('scripts/tools'))
+ from acting import tailor,animate
+ tailor(mom,box,ell,strand,lathe,pivot)
  save('Mother' if mom else 'Child')
+ animate(mom)
 if __name__=='__main__':
  actor(False)
  actor(True)
