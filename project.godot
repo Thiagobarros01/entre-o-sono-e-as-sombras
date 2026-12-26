@@ -1,0 +1,15 @@
+config_version=5
+[application]
+config/name="Entre o Sono e as Sombras"
+run/main_scene="res://scenes/environments/Chapter.tscn"
+config/features=PackedStringArray("4.8","Forward Plus")
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="forward_plus"
+scaling_3d/scale=0.8
+anti_aliasing/quality/screen_space_aa=1
+lights_and_shadows/positional_shadow/atlas_size=2048
+occlusion_culling/use_occlusion_culling=true

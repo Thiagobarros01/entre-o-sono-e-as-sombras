@@ -1,0 +1,30 @@
+# Entre o Sono e as Sombras • Capítulo I
+
+Godot 4.8, Blender 5.3. Um metro por unidade. X avança, Y sobe, Z positivo aproxima da lente. A origem de cada ator fica entre os pés. O corredor limita Z para manter a leitura dos saltos. A física governa o corpo, a pose acompanha a velocidade real.
+
+Chapter é a raiz de composição. SceneManager coordena a sequência quarto → móvel → vigília → fuga → escada. PlayerController controla um CharacterBody3D. CameraController recebe posição e fase. InteractionSystem interpreta E, PuzzleSystem mantém o móvel e StealthSystem resolve abrigo. MonsterAI controla patrulha e percepção. LightingManager e AudioManager recebem o estado dramático. SaveSystem grava progresso em user://. O menu pausa a árvore.
+
+A pasta assets/models/blender guarda os modelos editáveis, fora da importação do Godot. Cada módulo Blender exporta um GLB em assets/models. Os pivôs articulados são um contrato com a animação. Manter nomes, orientação e origem ao substituir. Colisões simples independem da malha visual. Reutilizar PackedScene e materiais compartilhados. Priorizar sombras locais próximas e medir o custo na GPU integrada.
+
+Validar importação limpa, deslocamento, salto, bloqueios, solução, captura, restauração e desfecho. Revisar imagens na câmera real e medir o tempo de quadro separadamente dos testes sem janela.
+
+## Reconstrução dos recursos
+
+Abra o PowerShell na raiz. Python 3 com NumPy e Pillow gera mapas e efeitos. O Blender executa build.py com seu próprio Python. Os comandos substituem os recursos gerados de mesmo nome. Preserve edições manuais antes de regenerar.
+
+```powershell
+python scripts/tools/textures.py
+python scripts/tools/foley.py
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --python-exit-code 1 -P scripts/tools/build.py
+& '..\..\Ferramentas\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe' --headless --import
+```
+
+Para editar um modelo individual, abra o .blend correspondente e exporte em glTF binário com modificadores aplicados, Y para cima e o mesmo nome em assets/models. Em Child e Mother preserve Body, Head, ArmL/R, ElbowL/R, LegL/R e KneeL/R. A função pos do gerador converte coordenadas do jogo para o Blender. A função finish de House associa materiais pelo nome e usa projeção triplanar com mapas de cor, normal e ORM. O canal vermelho guarda oclusão, verde rugosidade e azul metalicidade.
+
+## Integração
+
+- House monta módulos GLB, guarda referências de interação e limita a visibilidade por distância. A cena Player separa colisão e modelo. O ajuste artístico de escala não deve alterar o alcance dos saltos.
+- PuzzleSystem limita o movimento horizontal do baú. A subida assistida em PlayerController depende da borda junto a X 15,5. Ao mudar o móvel fixo, atualizar ambos e o teste systems.
+- Os checkpoints 0, 1 e 2 recompõem porta, baú, posição e estado da criatura. Não serializam um instante de física. O retorno ao menu mantém o último checkpoint.
+- MonsterAI recebe eventos de passo do controlador. A entrada na fuga reposiciona a criatura atrás da criança. A passagem sob o móvel encerra a perseguição. A câmera se afasta e desce na escada.
+- AudioManager reutiliza 14 vozes espaciais além da chuva contínua. LightingManager limita luzes e sombras pela distância. O perfil econômico conserva o mesmo renderizador.
